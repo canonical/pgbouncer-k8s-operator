@@ -162,7 +162,6 @@ class PgBouncerK8sCharm(TypedCharmBase):
             ],
         )
 
-        self._cores = self._instance_count()
         self._services = [
             {
                 "name": f"{PGB}_{service_id}",
@@ -199,7 +198,17 @@ class PgBouncerK8sCharm(TypedCharmBase):
             f"Insufficient permissions, try: `juju trust {self.app.name} --scope=cluster`"
         )
 
-    def _instance_count(self) -> int:
+    @functools.cached_property
+    def _cpu_count(self) -> int:
+        cores = cpu.cgroup_cpu_limit(self.unit.get_container(PGB))
+        if cores is None:
+            logger.info("No CPU quota readable for %s, using the host CPU count", PGB)
+            cores = os.cpu_count() or MIN_INSTANCES
+
+        return max(min(math.ceil(cores), MAX_INSTANCES), MIN_INSTANCES)
+
+    @functools.cached_property
+    def _cores(self) -> int:
         """Number of pgbouncer processes to run on this unit.
 
         PgBouncer is single-threaded, so one process is run per CPU that Kubernetes has
@@ -210,12 +219,9 @@ class PgBouncerK8sCharm(TypedCharmBase):
         Deliberately avoids the Kubernetes API: this runs on every hook, and a blocking
         call to the API server here delays or kills hooks when it is slow or unreachable.
         """
-        cores = cpu.cgroup_cpu_limit(self.unit.get_container(PGB))
-        if cores is None:
-            logger.info("No CPU quota readable for %s, using the host CPU count", PGB)
-            cores = os.cpu_count() or MIN_INSTANCES
-
-        return max(min(math.ceil(cores), MAX_INSTANCES), MIN_INSTANCES)
+        if self.config.exposed_instances == "single":
+            return 1
+        return self._cpu_count
 
     def get_service(self) -> lightkube.resources.core_v1.Service | None:
         """Get the managed k8s service."""
@@ -390,6 +396,15 @@ class PgBouncerK8sCharm(TypedCharmBase):
             and "container_initialised" in self.peers.unit_databag
         )
 
+    def _reconcile_expose_service_count(self) -> None:
+        if not self.is_container_ready:
+            return
+
+        if self.config.exposed_instances == "auto":
+            self.unit.get_container(PGB).start(*[f"{PGB}_{i}" for i in range(self._cpu_count)])
+        elif self.config.exposed_instances == "single":
+            self.unit.get_container(PGB).stop(*[f"{PGB}_{i}" for i in range(1, self._cpu_count)])
+
     def _on_config_changed(self, event: ConfigChangedEvent) -> None:
         """Handle changes in configuration.
 
@@ -421,6 +436,7 @@ class PgBouncerK8sCharm(TypedCharmBase):
             # Only update the config once the services have been restarted
             self.peers.app_databag["current_port"] = str(self.config.listen_port)
 
+        self._reconcile_expose_service_count()
         self.update_status()
         if self.unit.is_leader() and self.backend.postgres and self.check_service_connectivity():
             self.update_client_connection_info()

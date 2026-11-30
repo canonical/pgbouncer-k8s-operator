@@ -31,3 +31,4 @@ class CharmConfig(BaseConfigModel):
     max_prepared_statements: conint(ge=0, le=1000)
     expose_external: ServiceType
     loadbalancer_extra_annotations: str
+    exposed_instances: Literal["auto", "single"]
