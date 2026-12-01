@@ -172,6 +172,16 @@ class PgBouncerK8sCharm(TypedCharmBase):
             }
             for service_id in range(self._cores)
         ]
+        self._inactive_services = [
+            {
+                "name": f"{PGB}_{service_id}",
+                "id": service_id,
+                "dir": f"{PGB_DIR}/instance_{service_id}",
+                "ini_path": f"{PGB_DIR}/instance_{service_id}/pgbouncer.ini",
+                "log_dir": f"{PGB_LOG_DIR}/instance_{service_id}",
+            }
+            for service_id in range(self._cores, self._cpu_count)
+        ]
         self._metrics_service = "metrics_server"
         self.grafana_dashboards = GrafanaDashboardProvider(self)
         self.metrics_endpoint = MetricsEndpointProvider(
@@ -324,7 +334,7 @@ class PgBouncerK8sCharm(TypedCharmBase):
         """Helper method to initialise the configuration file and directories."""
         # Initialise filesystem - _push_file()'s make_dirs option sets the permissions for those
         # dirs to root, so we build them ourselves to control permissions.
-        for service in self._services:
+        for service in [*self._services, *self._inactive_services]:
             if not container.exists(service["dir"]):
                 container.make_dir(
                     service["dir"],
@@ -402,12 +412,15 @@ class PgBouncerK8sCharm(TypedCharmBase):
             return
 
         pgb_container = self.unit.get_container(PGB)
+        services = pgb_container.get_services()
         if self._cores != len([
-            key for key in pgb_container.get_services() if key.startswith(PGB)
+            key for key in services if key.startswith(PGB) and services[key].startup == "enabled"
         ]):
             pebble_layer = self._pgbouncer_layer()
             pgb_container.add_layer(PGB, pebble_layer, combine=True)
-            pgb_container.replan()
+            pgb_container.start(*[service["name"] for service in self._services])
+            if self._inactive_services:
+                pgb_container.stop(*[service["name"] for service in self._inactive_services])
 
     def _on_config_changed(self, event: ConfigChangedEvent) -> None:
         """Handle changes in configuration.
@@ -497,6 +510,16 @@ class PgBouncerK8sCharm(TypedCharmBase):
                 # -R flag reuses sockets on restart
                 "command": f"pgbouncer {service['ini_path']}",
                 "startup": "enabled",
+                "override": "replace",
+            }
+        for service in self._inactive_services:
+            pebble_services[service["name"]] = {
+                "summary": f"pgbouncer service {service['id']}",
+                "user": PG_USER,
+                "group": PG_GROUP,
+                # -R flag reuses sockets on restart
+                "command": f"pgbouncer {service['ini_path']}",
+                "startup": "disabled",
                 "override": "replace",
             }
         return Layer({
