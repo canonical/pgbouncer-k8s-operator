@@ -413,7 +413,7 @@ class PgBouncerK8sCharm(TypedCharmBase):
 
         pgb_container = self.unit.get_container(PGB)
         services = pgb_container.get_services()
-        if self._cores != len([
+        if len(services) and self._cores != len([
             key for key in services if key.startswith(PGB) and services[key].startup == "enabled"
         ]):
             pebble_layer = self._pgbouncer_layer()
