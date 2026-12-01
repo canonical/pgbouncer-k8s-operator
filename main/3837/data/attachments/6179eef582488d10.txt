@@ -1,0 +1,34 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.29   unsupported  01:41:35Z
+
+App                  Version  Status  Scale  Charm                Channel      Rev  Address         Exposed  Message
+pgbouncer-k8s        1.21.0   active      3  pgbouncer-k8s        1/edge       593  10.152.183.217  no       
+postgresql-k8s       14.24    active      3  postgresql-k8s       14/edge      982  10.152.183.240  no       
+postgresql-test-app           error       1  postgresql-test-app  latest/edge  631  10.152.183.172  no       hook failed: "stop"
+
+Unit                    Workload  Agent      Address     Ports  Message
+pgbouncer-k8s/0         active    idle       10.1.0.196         
+pgbouncer-k8s/1*        active    idle       10.1.0.242         
+pgbouncer-k8s/2         active    idle       10.1.0.163         
+postgresql-k8s/0        active    idle       10.1.0.222         
+postgresql-k8s/1*       active    executing  10.1.0.146         Primary (degraded)
+postgresql-k8s/2        waiting   idle       10.1.0.36          awaiting for member to start
+postgresql-test-app/0*  error     idle       10.1.0.1           hook failed: "stop"
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+unit-postgresql-test-app-0: 01:38:21 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:38:57 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:39:29 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:40:00 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:40:33 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-k8s-0: 01:40:59 ERROR unit.postgresql-k8s/0.juju-log database:6: Failed to list PostgreSQL database users: connection to server at "postgresql-k8s-0.postgresql-k8s-endpoints.testing.svc.cluster.local" (10.1.0.222), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+unit-postgresql-k8s-2: 01:41:30 ERROR unit.postgresql-k8s/2.juju-log Failed to list PostgreSQL database users: connection to server at "postgresql-k8s-2.postgresql-k8s-endpoints.testing.svc.cluster.local" (10.1.0.36), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
