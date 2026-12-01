@@ -219,7 +219,8 @@ class PgBouncerK8sCharm(TypedCharmBase):
         Deliberately avoids the Kubernetes API: this runs on every hook, and a blocking
         call to the API server here delays or kills hooks when it is slow or unreachable.
         """
-        if self.config.exposed_instances == "single":
+        # Check the raw config so not to error on config validation
+        if self.model.config.get("exposed_instances") == "single":
             return 1
         return self._cpu_count
 
@@ -400,10 +401,13 @@ class PgBouncerK8sCharm(TypedCharmBase):
         if not self.is_container_ready:
             return
 
-        if self.config.exposed_instances == "auto":
-            self.unit.get_container(PGB).start(*[f"{PGB}_{i}" for i in range(self._cpu_count)])
-        elif self.config.exposed_instances == "single":
-            self.unit.get_container(PGB).stop(*[f"{PGB}_{i}" for i in range(1, self._cpu_count)])
+        pgb_container = self.unit.get_container(PGB)
+        if self._cores != len([
+            key for key in pgb_container.get_services() if key.startswith(PGB)
+        ]):
+            pebble_layer = self._pgbouncer_layer()
+            pgb_container.add_layer(PGB, pebble_layer, combine=True)
+            pgb_container.replan()
 
     def _on_config_changed(self, event: ConfigChangedEvent) -> None:
         """Handle changes in configuration.
