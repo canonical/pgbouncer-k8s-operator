@@ -188,7 +188,13 @@ async def test_mattermost_db(ops_test: OpsTest) -> None:
     async with ops_test.fast_forward():
         # Deploy Mattermost
         await deploy_and_relate_application_with_pgbouncer(
-            ops_test, MATTERMOST_APP_NAME, MATTERMOST_APP_NAME, 1, status="waiting"
+            ops_test,
+            MATTERMOST_APP_NAME,
+            MATTERMOST_APP_NAME,
+            1,
+            "latest/stable",
+            "database",
+            "waiting",
         )
         mattermost = ops_test.model.applications[MATTERMOST_APP_NAME]
         status = await ops_test.model.get_status()
