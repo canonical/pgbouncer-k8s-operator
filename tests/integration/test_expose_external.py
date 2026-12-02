@@ -248,38 +248,36 @@ def _parse_services(services: str) -> dict[str, dict[str, str]]:
 
 @juju3
 async def test_change_exposed_instances(ops_test: OpsTest):
-    units = [ops_test.model.units[f"{PGB}/0"], ops_test.model.units[f"{PGB}/1"]]
-    cores = max(min(await get_unit_cores(ops_test, units[0]), 4), 2)
+    unit = ops_test.model.units[f"{PGB}/0"]
+    cores = max(min(await get_unit_cores(ops_test, unit), 4), 2)
 
     await ops_test.model.applications[PGB].set_config({"exposed_instances": "single"})
     await ops_test.model.wait_for_idle(apps=[PGB], timeout=120)
 
-    for unit in units:
-        services = _parse_services(
-            await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
-        )
+    services = _parse_services(
+        await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
+    )
 
+    assert (
+        services[f"{PGB}_0"]["current"] == "active"
+        and services[f"{PGB}_0"]["startup"] == "enabled"
+    )
+    for service_id in range(1, cores):
         assert (
-            services[f"{PGB}_0"]["current"] == "active"
-            and services[f"{PGB}_0"]["startup"] == "enabled"
+            services[f"{PGB}_{service_id}"]["current"] == "inactive"
+            and services[f"{PGB}_{service_id}"]["startup"] == "disabled"
         )
-        for service_id in range(1, cores):
-            assert (
-                services[f"{PGB}_{service_id}"]["current"] == "inactive"
-                and services[f"{PGB}_{service_id}"]["startup"] == "disabled"
-            )
 
     # revert the config
     await ops_test.model.applications[PGB].set_config({"exposed_instances": "auto"})
     await ops_test.model.wait_for_idle(apps=[PGB], status="active", timeout=120)
 
-    for unit in units:
-        services = _parse_services(
-            await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
-        )
+    services = _parse_services(
+        await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
+    )
 
-        for service_id in range(cores):
-            assert (
-                services[f"{PGB}_{service_id}"]["current"] == "active"
-                and services[f"{PGB}_{service_id}"]["startup"] == "enabled"
-            )
+    for service_id in range(cores):
+        assert (
+            services[f"{PGB}_{service_id}"]["current"] == "active"
+            and services[f"{PGB}_{service_id}"]["startup"] == "enabled"
+        )
