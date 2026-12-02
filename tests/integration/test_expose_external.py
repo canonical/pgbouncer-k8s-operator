@@ -259,13 +259,13 @@ async def test_change_exposed_instances(ops_test: OpsTest):
     )
 
     assert (
-        services[f"{PGB}_0"]["current"] == "active"
-        and services[f"{PGB}_0"]["startup"] == "enabled"
+        services["pgbouncer_0"]["current"] == "active"
+        and services["pgbouncer_0"]["startup"] == "enabled"
     )
     for service_id in range(1, cores):
         assert (
-            services[f"{PGB}_{service_id}"]["current"] == "inactive"
-            and services[f"{PGB}_{service_id}"]["startup"] == "disabled"
+            services[f"pgbouncer_{service_id}"]["current"] == "inactive"
+            and services[f"pgbouncer_{service_id}"]["startup"] == "disabled"
         )
 
     # revert the config
@@ -278,6 +278,6 @@ async def test_change_exposed_instances(ops_test: OpsTest):
 
     for service_id in range(cores):
         assert (
-            services[f"{PGB}_{service_id}"]["current"] == "active"
-            and services[f"{PGB}_{service_id}"]["startup"] == "enabled"
+            services[f"pgbouncer_{service_id}"]["current"] == "active"
+            and services[f"pgbouncer_{service_id}"]["startup"] == "enabled"
         )
