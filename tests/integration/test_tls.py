@@ -6,7 +6,6 @@ import os
 import pytest
 from pytest_operator.plugin import OpsTest
 
-from . import markers
 from .helpers.helpers import (
     CHARM_SERIES,
     CLIENT_APP_NAME,
@@ -19,6 +18,7 @@ from .helpers.helpers import (
     scale_application,
 )
 from .juju_ import juju_major_version
+from .markers import amd64_only, juju_secrets
 from .relations.pgbouncer_provider.helpers import get_tls_flags
 
 FIRST_DATABASE_RELATION_NAME = "database"
@@ -172,7 +172,8 @@ async def test_add_tls(ops_test: OpsTest) -> None:
     assert tls_ca
 
 
-@markers.amd64_only  # mattermost-k8s charm not available for arm64
+@amd64_only  # mattermost-k8s charm not available for arm64
+@juju_secrets  # mattermost-k8s charm needs secrets
 async def test_mattermost_db(ops_test: OpsTest) -> None:
     """Deploy Mattermost to test the 'db' relation.
 
