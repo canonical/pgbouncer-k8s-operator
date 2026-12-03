@@ -1924,14 +1924,14 @@ files = [
 
 [[package]]
 name = "postgresql-charms-single-kernel"
-version = "16.3.29"
+version = "16.3.30"
 description = "Shared and reusable code for PostgreSQL-related charms"
 optional = false
 python-versions = "<4.0,>=3.8"
 groups = ["main"]
 files = [
-    {file = "postgresql_charms_single_kernel-16.3.29-py3-none-any.whl", hash = "sha256:a173adb23a4e6568d8cab7f7de219285a067a375c1c8f92f3a8ffdf8be8cce54"},
-    {file = "postgresql_charms_single_kernel-16.3.29.tar.gz", hash = "sha256:3a32886e05346e17db93158954d7756d0f9c0cd415fcb75cb9b3df69a1335439"},
+    {file = "postgresql_charms_single_kernel-16.3.30-py3-none-any.whl", hash = "sha256:b779e6d4e8ed18844cc61cf046c7505edc6af38860b101843dff836f0c1ec4ad"},
+    {file = "postgresql_charms_single_kernel-16.3.30.tar.gz", hash = "sha256:9aa35f293e7856fb3eb71da67ad23c163e2658ea23043472debbb9c140f84950"},
 ]
 
 [package.dependencies]
@@ -3479,4 +3479,4 @@ h11 = ">=0.16.0,<1"
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "e15feaafcdcdff7735e5c4972e708b43685cc8eac8f8ff288a69644038e16144"
+content-hash = "81a349da426e612069a63a4158f0ad611c9587646aa215946683cd79b70bc5a9"
