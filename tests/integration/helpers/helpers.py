@@ -373,3 +373,20 @@ async def get_status_log(ops_test: OpsTest, unit: Unit) -> str:
     """Helper to get the status log of a unit."""
     _, status_log, _ = await ops_test.juju("show-status-log", unit.name)
     return status_log
+
+
+async def get_unit_cores(ops_test: OpsTest, unit: Unit) -> int:
+    """Get the number of CPU cores available on the given unit.
+
+    Since PgBouncer is single-threaded, the charm automatically creates one instance of pgbouncer
+    per CPU core on a given unit. Therefore, the number of cores is the expected number of
+    pgbouncer instances.
+
+    Args:
+        ops_test: ops_test plugin
+        unit: the juju unit instance
+
+    Returns:
+        The number of cores on the unit.
+    """
+    return int(await run_command_on_unit(ops_test, unit.name, "nproc --all"))

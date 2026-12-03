@@ -12,8 +12,17 @@ import pytest
 import tenacity
 from pytest_operator.plugin import OpsTest
 
-from .helpers.helpers import CHARM_SERIES, PG, PGB, PGB_METADATA, get_data_integrator_credentials
+from .helpers.helpers import (
+    CHARM_SERIES,
+    PG,
+    PGB,
+    PGB_METADATA,
+    get_data_integrator_credentials,
+    get_unit_cores,
+    run_command_on_unit,
+)
 from .juju_ import juju_major_version
+from .markers import juju3
 
 logger = logging.getLogger(__name__)
 
@@ -226,4 +235,49 @@ async def test_expose_external_with_tls(ops_test: OpsTest) -> None:
 
         assert nodeport_endpoints != load_balancer_endpoints, (
             "Endpoints did not change for expose-external=loadbalancer"
+        )
+
+
+def _parse_services(services: str) -> dict[str, dict[str, str]]:
+    services_dict = {}
+    for service_line in services.splitlines()[1:]:
+        service = service_line.split()
+        services_dict[service[0]] = {"startup": service[1], "current": service[2]}
+    return services_dict
+
+
+@juju3
+async def test_change_exposed_instances(ops_test: OpsTest):
+    unit = ops_test.model.units[f"{PGB}/0"]
+    cores = max(min(await get_unit_cores(ops_test, unit), 4), 2)
+
+    await ops_test.model.applications[PGB].set_config({"exposed_instances": "single"})
+    await ops_test.model.wait_for_idle(apps=[PGB], timeout=120)
+
+    services = _parse_services(
+        await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
+    )
+
+    assert (
+        services["pgbouncer_0"]["current"] == "active"
+        and services["pgbouncer_0"]["startup"] == "enabled"
+    )
+    for service_id in range(1, cores):
+        assert (
+            services[f"pgbouncer_{service_id}"]["current"] == "inactive"
+            and services[f"pgbouncer_{service_id}"]["startup"] == "disabled"
+        )
+
+    # revert the config
+    await ops_test.model.applications[PGB].set_config({"exposed_instances": "auto"})
+    await ops_test.model.wait_for_idle(apps=[PGB], status="active", timeout=120)
+
+    services = _parse_services(
+        await run_command_on_unit(ops_test, unit.name, "/charm/bin/pebble services")
+    )
+
+    for service_id in range(cores):
+        assert (
+            services[f"pgbouncer_{service_id}"]["current"] == "active"
+            and services[f"pgbouncer_{service_id}"]["startup"] == "enabled"
         )

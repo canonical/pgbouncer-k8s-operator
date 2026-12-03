@@ -162,7 +162,6 @@ class PgBouncerK8sCharm(TypedCharmBase):
             ],
         )
 
-        self._cores = self._instance_count()
         self._services = [
             {
                 "name": f"{PGB}_{service_id}",
@@ -172,6 +171,16 @@ class PgBouncerK8sCharm(TypedCharmBase):
                 "log_dir": f"{PGB_LOG_DIR}/instance_{service_id}",
             }
             for service_id in range(self._cores)
+        ]
+        self._inactive_services = [
+            {
+                "name": f"{PGB}_{service_id}",
+                "id": service_id,
+                "dir": f"{PGB_DIR}/instance_{service_id}",
+                "ini_path": f"{PGB_DIR}/instance_{service_id}/pgbouncer.ini",
+                "log_dir": f"{PGB_LOG_DIR}/instance_{service_id}",
+            }
+            for service_id in range(self._cores, self._cpu_count)
         ]
         self._metrics_service = "metrics_server"
         self.grafana_dashboards = GrafanaDashboardProvider(self)
@@ -199,7 +208,17 @@ class PgBouncerK8sCharm(TypedCharmBase):
             f"Insufficient permissions, try: `juju trust {self.app.name} --scope=cluster`"
         )
 
-    def _instance_count(self) -> int:
+    @functools.cached_property
+    def _cpu_count(self) -> int:
+        cores = cpu.cgroup_cpu_limit(self.unit.get_container(PGB))
+        if cores is None:
+            logger.info("No CPU quota readable for %s, using the host CPU count", PGB)
+            cores = os.cpu_count() or MIN_INSTANCES
+
+        return max(min(math.ceil(cores), MAX_INSTANCES), MIN_INSTANCES)
+
+    @functools.cached_property
+    def _cores(self) -> int:
         """Number of pgbouncer processes to run on this unit.
 
         PgBouncer is single-threaded, so one process is run per CPU that Kubernetes has
@@ -210,12 +229,10 @@ class PgBouncerK8sCharm(TypedCharmBase):
         Deliberately avoids the Kubernetes API: this runs on every hook, and a blocking
         call to the API server here delays or kills hooks when it is slow or unreachable.
         """
-        cores = cpu.cgroup_cpu_limit(self.unit.get_container(PGB))
-        if cores is None:
-            logger.info("No CPU quota readable for %s, using the host CPU count", PGB)
-            cores = os.cpu_count() or MIN_INSTANCES
-
-        return max(min(math.ceil(cores), MAX_INSTANCES), MIN_INSTANCES)
+        # Check the raw config so not to error on config validation
+        if self.model.config.get("exposed_instances") == "single":
+            return 1
+        return self._cpu_count
 
     def get_service(self) -> lightkube.resources.core_v1.Service | None:
         """Get the managed k8s service."""
@@ -317,7 +334,7 @@ class PgBouncerK8sCharm(TypedCharmBase):
         """Helper method to initialise the configuration file and directories."""
         # Initialise filesystem - _push_file()'s make_dirs option sets the permissions for those
         # dirs to root, so we build them ourselves to control permissions.
-        for service in self._services:
+        for service in [*self._services, *self._inactive_services]:
             if not container.exists(service["dir"]):
                 container.make_dir(
                     service["dir"],
@@ -390,6 +407,21 @@ class PgBouncerK8sCharm(TypedCharmBase):
             and "container_initialised" in self.peers.unit_databag
         )
 
+    def _reconcile_expose_service_count(self) -> None:
+        if not self.is_container_ready:
+            return
+
+        pgb_container = self.unit.get_container(PGB)
+        services = pgb_container.get_services()
+        if len(services) and self._cores != len([
+            key for key in services if key.startswith(PGB) and services[key].startup == "enabled"
+        ]):
+            pebble_layer = self._pgbouncer_layer()
+            pgb_container.add_layer(PGB, pebble_layer, combine=True)
+            pgb_container.start(*[service["name"] for service in self._services])
+            if self._inactive_services:
+                pgb_container.stop(*[service["name"] for service in self._inactive_services])
+
     def _on_config_changed(self, event: ConfigChangedEvent) -> None:
         """Handle changes in configuration.
 
@@ -421,6 +453,7 @@ class PgBouncerK8sCharm(TypedCharmBase):
             # Only update the config once the services have been restarted
             self.peers.app_databag["current_port"] = str(self.config.listen_port)
 
+        self._reconcile_expose_service_count()
         self.update_status()
         if self.unit.is_leader() and self.backend.postgres and self.check_service_connectivity():
             self.update_client_connection_info()
@@ -477,6 +510,16 @@ class PgBouncerK8sCharm(TypedCharmBase):
                 # -R flag reuses sockets on restart
                 "command": f"pgbouncer {service['ini_path']}",
                 "startup": "enabled",
+                "override": "replace",
+            }
+        for service in self._inactive_services:
+            pebble_services[service["name"]] = {
+                "summary": f"pgbouncer service {service['id']}",
+                "user": PG_USER,
+                "group": PG_GROUP,
+                # -R flag reuses sockets on restart
+                "command": f"pgbouncer {service['ini_path']}",
+                "startup": "disabled",
                 "override": "replace",
             }
         return Layer({
