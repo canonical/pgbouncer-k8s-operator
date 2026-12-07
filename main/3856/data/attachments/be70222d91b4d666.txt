@@ -1,0 +1,22 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.29   unsupported  01:36:34Z
+
+App                       Version  Status  Scale  Charm                     Channel      Rev  Address         Exposed  Message
+data-integrator                    active      1  data-integrator           latest/edge  555  10.152.183.187  no       
+pgbouncer-k8s             1.21.0   active      1  pgbouncer-k8s                            0  10.152.183.110  no       
+postgresql-k8s            14.24    active      1  postgresql-k8s            14/edge      986  10.152.183.209  no       
+self-signed-certificates           error       1  self-signed-certificates  1/stable     727  10.152.183.81   no       hook failed: "config-changed"
+
+Unit                         Workload  Agent  Address     Ports  Message
+data-integrator/0*           active    idle   10.1.0.67          
+pgbouncer-k8s/0*             active    idle   10.1.0.251         
+postgresql-k8s/0*            active    idle   10.1.0.61          Primary
+self-signed-certificates/0*  error     idle   10.1.0.1           hook failed: "config-changed"
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+unit-self-signed-certificates-0: 01:36:33 ERROR juju.worker.uniter.operation hook "config-changed" (via hook dispatching script: dispatch) failed: saving content for secret "53braoq2gpqekdn03el0": Patch "https://10.152.183.1:443/api/v1/namespaces/testing/secrets/53braoq2gpqekdn03el0-1?fieldManager=juju": dial tcp 10.152.183.1:443: i/o timeout
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
