@@ -1,0 +1,28 @@
+[32mINFO    [0m pytest_operator.plugin:plugin.py:951 Model status:
+
+Model    Controller     Cloud/Region  Version  SLA          Timestamp
+testing  concierge-k8s  k8s           3.6.31   unsupported  01:59:47Z
+
+App                  Version  Status  Scale  Charm                Channel      Rev  Address         Exposed  Message
+pgbouncer-k8s        1.21.0   active      3  pgbouncer-k8s        1/edge       593  10.152.183.250  no       
+postgresql-k8s       14.24    active      3  postgresql-k8s       14/edge      986  10.152.183.97   no       
+postgresql-test-app           error     0/1  postgresql-test-app  latest/edge  643  10.152.183.71   no       crash loop backoff: back-off 40s restarting failed container=charm pod=postgresql-test-app-0_testing(66aeb765-3953-40...
+
+Unit                    Workload  Agent      Address     Ports  Message
+pgbouncer-k8s/0         active    executing  10.1.0.204         
+pgbouncer-k8s/1*        active    executing  10.1.0.87          
+pgbouncer-k8s/2         active    idle       10.1.0.41          
+postgresql-k8s/0        waiting   executing  10.1.0.191         awaiting for cluster to start
+postgresql-k8s/1        waiting   idle       10.1.0.133         awaiting for cluster to start
+postgresql-k8s/2*       active    idle       10.1.0.130         Primary (degraded)
+postgresql-test-app/0*  error     lost       10.1.0.1           crash loop backoff: back-off 40s restarting failed container=charm pod=postgresql-test-app-0_testing(66aeb765-3953-40...
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:957 Juju error logs:
+
+unit-postgresql-test-app-0: 01:56:58 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:57:33 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:58:06 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:58:38 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+unit-postgresql-test-app-0: 01:59:11 ERROR juju.worker.proxyupdater error writing apt proxy config file: open /etc/apt/apt.conf.d/95-juju-proxy-settings: permission denied
+
+[32mINFO    [0m pytest_operator.plugin:plugin.py:1039 Forgetting model main...
