@@ -1,0 +1,74 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","419425","test_tls_encrypted_connection_to_postgres","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_backend_database","",""
+"Rejoins the TLS relation and check through the test app the it is on.
+
+    Args:
+        ops_test: The ops test framework
+    ","39394","test_add_tls","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"Test admin permissions.","2053","test_database_admin_permissions","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Build and deploy pgbouncer charm.","48938","test_build_and_deploy","tests.integration","2026-12-20","passed","2026-12-20","","test_charm","",""
+"Check these relations all work when scaling pgbouncer.","157890","test_scaling","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Check version is accurate.","1257","test_database_version","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that an application can request additional databases using the same interface.","54724","test_an_application_can_request_multiple_databases","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"","173314","test_upgrade_from_stable","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_from_stable","",""
+"","40670","test_change_exposed_instances","tests.integration","2026-12-20","passed","2026-12-20","","test_expose_external","",""
+"Test that two different applications connect to the database with different credentials.","111368","test_each_relation_has_unique_credentials","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test the deployment of the charm.","420952","test_trust","tests.integration","2026-12-20","passed","2026-12-20","","test_trust","",""
+"Scale up PGB while TLS is enabled.
+
+    Args:
+        ops_test: The ops test framework
+    ","129443","test_scale_up_pgb","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"Verify that logs will be rotated.","865","test_logrotate","tests.integration","2026-12-20","passed","2026-12-20","","test_charm","",""
+"Test that there is read-only endpoint in a scaled up cluster.","76836","test_read_only_endpoint_in_scaled_up_cluster","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test the relation blocks with extensions.","166268","test_extensions_blocking","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_db","",""
+"Simple test to ensure that the PostgreSQL and application charms get deployed.","516393","test_deploy_stable","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_from_stable","",""
+"Test basic functionality of database relation interface.","515331","test_database_relation_with_charm_libraries","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the pgbouncer and postgres charms can relate to one another.","886539","test_create_db_legacy_relation","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_db","",""
+"Tests deploying and relating to the Indico charm.","279744","test_indico_database","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"","156539","test_legacy_relation_compatibility","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that there is a read-only endpoint in a standalone cluster.","90250","test_no_read_only_endpoint_in_standalone_cluster","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the user is removed when the relation is broken.","51056","test_relation_broken","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Build and deploy pgbouncer charm.","518631","test_build_and_deploy","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"Simple test to ensure that the PostgreSQL and application charms get deployed.","471829","test_deploy_latest","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade","",""
+"Deploy Mattermost to test the 'db' relation.
+
+    Mattermost needs TLS enabled on PgBouncer to correctly connect to it.
+
+    Args:
+        ops_test: The ops test framework
+    ","423598","test_mattermost_db","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"","180452","test_upgrade_from_edge","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade","",""
+"Scale down PGB while TLS is enabled.
+
+    Args:
+        ops_test: The ops test framework
+    ","67624","test_scale_down_pgb","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"Check we can read things in readonly.","1028","test_readonly_reads","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the pgbouncer and postgres charms can relate to one another.","645265","test_scaled_relations","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_peers","",""
+"Test we have the correct pebble services.","312","test_multiple_pebble_services","tests.integration","2026-12-20","passed","2026-12-20","","test_charm","",""
+"","191675","test_multiple_pgb_can_connect_to_one_backend","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test updating charm config updates pgbouncer config & relation data.","21594","test_config_updates","tests.integration","2026-12-20","passed","2026-12-20","","test_charm","",""
+"Removes the TLS relation and check through the test app the it is off.
+
+    Args:
+        ops_test: The ops test framework
+    ","28092","test_remove_tls","tests.integration","2026-12-20","passed","2026-12-20","","test_tls","",""
+"Check we can update and delete things.","1037","test_database_usage","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the pre-upgrade-check action runs successfully.","2144","test_pre_upgrade_check","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_from_stable","",""
+"Check we can't write in readonly.","1035","test_cant_write_in_readonly","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Tests that the connection is possible after the pod is deleted.","114367","test_connection_is_possible_after_pod_deletion","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the pre-upgrade-check action runs successfully.","2304","test_pre_upgrade_check","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_data_integrator","",""
+"","68190","test_deploy_at_scale","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_peers","",""
+"Test that the charm can be related to the data integrator without extra user roles.","104638","test_relation_with_data_integrator","tests.integration.relations.pgbouncer_provider","2026-12-20","passed","2026-12-20","","test_pgbouncer_provider","",""
+"Test that the pre-upgrade-check action runs successfully.","2221","test_pre_upgrade_check","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade","",""
+"Test data is replicated to new units after a scale up.","88680","test_scaling","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_peers","",""
+"Simple test to ensure that the PostgreSQL and application charms get deployed.","554331","test_deploy_stable","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_data_integrator","",""
+"Test updating from stable channel.","158823","test_upgrade_from_stable","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade_data_integrator","",""
+"Build and deploy one unit of PostgreSQL and then test config with wrong parameters.","345149","test_config_parameters","tests.integration","2026-12-20","passed","2026-12-20","","test_config","",""
+"Test that the pgbouncer and postgres charms can relate to one another.","263687","test_relate_pgbouncer_to_postgres","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_backend_database","",""
+"Test the expose-external config option.","501835","test_expose_external","tests.integration","2026-12-20","passed","2026-12-20","","test_expose_external","",""
+"Test endpoints when pgbouncer-k8s is related to a TLS operator.","148693","test_expose_external_with_tls","tests.integration","2026-12-20","passed","2026-12-20","","test_expose_external","",""
+"","182316","test_fail_and_rollback","tests.integration","2026-12-20","passed","2026-12-20","","test_upgrade","",""
+"Test that we can exit relations with multiple units without breaking anything.","76343","test_exit_relations","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_peers","",""
+"","160477","test_pgbouncer_stable_when_deleting_postgres","tests.integration.relations","2026-12-20","passed","2026-12-20","","test_backend_database","",""
